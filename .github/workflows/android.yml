@@ -76,8 +76,7 @@ jobs:
         run: |
           ls -la screens || exit 0
           for f in screens/*.png; do
-            convert "$f" -resize 900x -quality 70 "${f%.png}.jpg"
-            echo "BEGIN_IMG $(basename "$f")"; base64 -w0 "${f%.png}.jpg"; echo; echo "END_IMG"
+            echo "BEGIN_IMG $(basename "$f")"; base64 -w0 "$f"; echo; echo "END_IMG"
           done
       - name: Print test failures
         if: failure()

@@ -94,7 +94,7 @@ class SmokeTest {
             shot("01_written")
 
             // S Pen side button held -> eraser (vector split, stays undoable)
-            stylusStroke((0..20).map { t -> (x0 + scale * 0.5f) to (y0 - scale * 0.3f + t * scale * 0.04f) }, MotionEvent.BUTTON_STYLUS_PRIMARY)
+            stylusStroke((0..20).map { t -> (x0 + scale * 0.5f) to (y0 - scale * 0.22f + t * scale * 0.032f) }, MotionEvent.BUTTON_STYLUS_PRIMARY)
             assertTrue("side-button erase should split strokes", page.strokes.size > 3)
             shot("02_erased")
             sc.onActivity { vm.tabs[vm.activeTab].history.undo() }

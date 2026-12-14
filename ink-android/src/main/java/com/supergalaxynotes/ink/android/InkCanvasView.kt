@@ -361,7 +361,8 @@ class InkCanvasView(context: Context, private val wet: WetInkLayer?) : View(cont
             clearSelection()
             if (t is InkTool.Lasso || isFinger) { /* fall through to start a new lasso */ }
         }
-        val page = pageAt(ev.x, ev.y, slackPt = 4f)
+        // erasing / lassoing may start in the margin around a page; ink must start on the paper
+        val page = pageAt(ev.x, ev.y, slackPt = if (t is InkTool.Pen) 4f else 40f)
         if (page < 0) { gesture = Gesture.IGNORED; return }
         when (t) {
             is InkTool.Pen -> {
