@@ -141,7 +141,7 @@ fun EditorScreen(tab: OpenNotebook, vm: AppViewModel, onExport: () -> Unit) {
 private fun EditorToolbar(
     tab: OpenNotebook,
     /** Edit counter: forces recomposition so undo/redo enabled state stays current. */
-    @Suppress("UNUSED_PARAMETER") version: Int,
+    version: Int,
     vm: AppViewModel,
     tools: ToolState,
     onAddPage: () -> Unit,
@@ -151,13 +151,15 @@ private fun EditorToolbar(
 ) {
     var popup by remember { mutableStateOf<ToolKind?>(null) }
     var menu by remember { mutableStateOf(false) }
+    val canUndo = remember(tab, version) { tab.history.canUndo }
+    val canRedo = remember(tab, version) { tab.history.canRedo }
     fun pick(k: ToolKind) {
         if (tools.kind == k && k != ToolKind.LASSO) popup = k else { tools.kind = k; tools.save() }
     }
     Row(Modifier.fillMaxWidth().height(52.dp).background(Color(0xFFF7F8FA)), verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { tab.history.undo() }, enabled = tab.history.canUndo) { Icon(Icons.AutoMirrored.Filled.Undo, "元に戻す") }
-            IconButton(onClick = { tab.history.redo() }, enabled = tab.history.canRedo) { Icon(Icons.AutoMirrored.Filled.Redo, "やり直す") }
+            IconButton(onClick = { tab.history.undo() }, enabled = canUndo) { Icon(Icons.AutoMirrored.Filled.Undo, "元に戻す") }
+            IconButton(onClick = { tab.history.redo() }, enabled = canRedo) { Icon(Icons.AutoMirrored.Filled.Redo, "やり直す") }
             VerticalDivider(Modifier.height(28.dp).padding(horizontal = 4.dp))
             Box {
                 ToolButton(Icons.Filled.Create, "ペン", tools.kind == ToolKind.PEN, tools.penColor) { pick(ToolKind.PEN) }
