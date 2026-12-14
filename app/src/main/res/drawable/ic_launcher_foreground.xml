@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- notebook -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M34,28h36a4,4 0 0 1 4,4v44a4,4 0 0 1 -4,4h-36a4,4 0 0 1 -4,-4v-44a4,4 0 0 1 4,-4z"/>
+    <path android:fillColor="#FFC9D3E0" android:pathData="M38,44h30v2h-30zM38,52h30v2h-30zM38,60h22v2h-22z"/>
+    <!-- vector ink swoosh -->
+    <path android:fillColor="#FF2F6FED" android:pathData="M36,70c8,-10 14,4 22,-6s12,-6 16,-2l-1.6,1.6c-3,-3 -6,-5 -12.6,2.6c-9,10 -15,-2 -22,6z"/>
+</vector>
