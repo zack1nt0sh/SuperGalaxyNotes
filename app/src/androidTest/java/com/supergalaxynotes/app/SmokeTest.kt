@@ -90,7 +90,8 @@ class SmokeTest {
             val x0 = loc[0] + c.width * 0.15f
             val y0 = loc[1] + c.height * 0.12f + scale * 0.3f
             for (stroke in handwriting(x0, y0, scale)) stylusStroke(stroke)
-            val page = vm.tabs[vm.activeTab].notebook.pages[0]
+            val page = c.notebook!!.pages[0]
+            assertEquals("Smoke test", c.notebook!!.title)
             assertEquals("stylus strokes should be committed", 3, page.strokes.size)
             shot("01_written")
 
@@ -98,7 +99,7 @@ class SmokeTest {
             stylusStroke((0..20).map { t -> (x0 + scale * 0.5f) to (y0 - scale * 0.22f + t * scale * 0.032f) }, MotionEvent.BUTTON_STYLUS_PRIMARY)
             assertTrue("side-button erase should split strokes", page.strokes.size > 3)
             shot("02_erased")
-            sc.onActivity { vm.tabs[vm.activeTab].history.undo() }
+            sc.onActivity { vm.tabs.first { it.notebook === c.notebook }.history.undo() }
             instr.waitForIdleSync()
             assertEquals(3, page.strokes.size)
 
@@ -114,8 +115,7 @@ class SmokeTest {
 
             // export -> vector PDF without images
             val out = File(instr.targetContext.cacheDir, "smoke.pdf")
-            val tab = vm.tabs[vm.activeTab]
-            out.outputStream().use { PdfExporter.export(tab.notebook, null, it) }
+            out.outputStream().use { PdfExporter.export(c.notebook!!, null, it) }
             PDDocument.load(out).use { d ->
                 assertEquals(1, d.numberOfPages)
                 val res = d.getPage(0).resources

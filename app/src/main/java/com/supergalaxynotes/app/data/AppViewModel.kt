@@ -53,6 +53,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     val tools = ToolState(prefs)
 
+    /** True once the user opened/selected/created something (restore must not steal focus). */
+    private var userActed = false
+
     /** Set once the app switched to "pen writes, finger navigates" after seeing an S Pen. */
     var autoPenModeApplied: Boolean
         get() = prefs.getBoolean("autoPen", false)
@@ -82,11 +85,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val active = prefs.getString("activeTab", "")
         if (ids.isEmpty()) return
         viewModelScope.launch {
-            for (id in ids) {
-                val tab = withContext(Dispatchers.IO) { runCatching { load(id) }.getOrNull() } ?: continue
-                tabs += tab
-            }
-            activeTab = tabs.indexOfFirst { it.notebook.id == active }
+            val restored = withContext(Dispatchers.IO) { ids.mapNotNull { id -> runCatching { load(id) }.getOrNull() } }
+                .filter { r -> tabs.none { it.notebook.id == r.notebook.id } }
+            // The user may already have opened/created something while we were loading:
+            // put restored tabs in front without stealing focus.
+            tabs.addAll(0, restored)
+            activeTab = if (userActed) { if (activeTab >= 0) activeTab + restored.size else activeTab }
+                        else tabs.indexOfFirst { it.notebook.id == active }
+            persistTabs()
         }
     }
 
@@ -104,6 +110,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun open(id: String) {
+        userActed = true
         val existing = tabs.indexOfFirst { it.notebook.id == id }
         if (existing >= 0) { activeTab = existing; persistTabs(); return }
         viewModelScope.launch {
@@ -115,7 +122,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun select(index: Int) { activeTab = index; persistTabs() }
+    fun select(index: Int) { userActed = true; activeTab = index; persistTabs() }
 
     fun closeTab(index: Int) {
         val tab = tabs.getOrNull(index) ?: return
@@ -133,6 +140,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     // ------------------------------------------------------------------ create / import
     fun createNotebook(title: String, paper: PaperSize, template: TemplateKind) {
+        userActed = true
         val nb = Notebook.blank(title.ifBlank { "無題のノート" }, paper, template)
         val tab = wrap(nb, null)
         tabs += tab
@@ -142,6 +150,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun importPdf(uri: Uri) {
+        userActed = true
         val ctx = getApplication<Application>()
         viewModelScope.launch {
             busy = "PDF を読み込んでいます…"
