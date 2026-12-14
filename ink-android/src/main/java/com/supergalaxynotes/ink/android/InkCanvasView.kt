@@ -7,7 +7,7 @@ import android.graphics.Color
 import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.PointerIcon
+import android.view.PointerIcon
 import android.graphics.RectF
 import android.graphics.RenderNode
 import android.os.Build
@@ -666,7 +666,7 @@ class InkCanvasView(context: Context, private val wet: WetInkLayer?) : View(cont
     override fun onGenericMotionEvent(ev: MotionEvent): Boolean {
         if (ev.actionMasked == MotionEvent.ACTION_SCROLL) {
             val v = ev.getAxisValue(MotionEvent.AXIS_VSCROLL)
-            if (ev.isCtrlPressed) {
+            if (ev.metaState and android.view.KeyEvent.META_CTRL_ON != 0) {
                 val f = if (v > 0) 1.1f else 0.9f
                 val newZoom = (zoom * f).coerceIn(fitZoom * 0.5f, fitZoom * 12f)
                 val k = newZoom / zoom
