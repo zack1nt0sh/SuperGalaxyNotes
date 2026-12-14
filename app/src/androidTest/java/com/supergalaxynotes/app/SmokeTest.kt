@@ -85,9 +85,10 @@ class SmokeTest {
             sc.onActivity { a -> canvas = findCanvas(a.window.decorView) }
             val c = canvas!!
             val loc = IntArray(2).also { c.getLocationOnScreen(it) }
+            // geometry relative to the smaller side so it works in portrait and landscape
+            val scale = minOf(c.width, c.height) * 0.45f
             val x0 = loc[0] + c.width * 0.15f
-            val y0 = loc[1] + c.height * 0.18f
-            val scale = c.width * 0.5f
+            val y0 = loc[1] + c.height * 0.12f + scale * 0.3f
             for (stroke in handwriting(x0, y0, scale)) stylusStroke(stroke)
             val page = vm.tabs[vm.activeTab].notebook.pages[0]
             assertEquals("stylus strokes should be committed", 3, page.strokes.size)
@@ -156,7 +157,8 @@ class SmokeTest {
             sc.onActivity { a -> canvas = findCanvas(a.window.decorView) }
             val c = canvas!!
             val loc = IntArray(2).also { c.getLocationOnScreen(it) }
-            for (stroke in handwriting(loc[0] + c.width * 0.2f, loc[1] + c.height * 0.25f, c.width * 0.4f)) stylusStroke(stroke)
+            val s2 = minOf(c.width, c.height) * 0.45f
+            for (stroke in handwriting(loc[0] + c.width * 0.2f, loc[1] + c.height * 0.12f + s2 * 0.3f, s2)) stylusStroke(stroke)
             shot("04_pdf_annotated")
             val tab = vm.tabs[vm.activeTab]
             assertEquals(2, tab.notebook.pages.size)
