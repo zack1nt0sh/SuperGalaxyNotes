@@ -73,11 +73,10 @@ fun EditorScreen(tab: OpenNotebook, vm: AppViewModel, onExport: () -> Unit) {
     var pageCount by remember(tab) { mutableIntStateOf(tab.notebook.pages.size) }
     var selectionCount by remember(tab) { mutableIntStateOf(0) }
     val editorRef = remember(tab) { mutableStateOf<InkEditorView?>(null) }
-    @Suppress("UNUSED_VARIABLE") val v = tab.version // recompose on edits (undo/redo enabled state)
 
     Column(Modifier.fillMaxSize()) {
         EditorToolbar(
-            tab = tab, vm = vm, tools = tools,
+            tab = tab, version = tab.version, vm = vm, tools = tools,
             onAddPage = { vm.addPage(tab, pageIndex); editorRef.value?.canvas?.let { c -> c.post { c.scrollToPage(pageIndex + 1) } } },
             onDeletePage = { vm.deletePage(tab, pageIndex) },
             onFit = { editorRef.value?.canvas?.fitWidth() },
@@ -141,6 +140,8 @@ fun EditorScreen(tab: OpenNotebook, vm: AppViewModel, onExport: () -> Unit) {
 @Composable
 private fun EditorToolbar(
     tab: OpenNotebook,
+    /** Edit counter: forces recomposition so undo/redo enabled state stays current. */
+    @Suppress("UNUSED_PARAMETER") version: Int,
     vm: AppViewModel,
     tools: ToolState,
     onAddPage: () -> Unit,

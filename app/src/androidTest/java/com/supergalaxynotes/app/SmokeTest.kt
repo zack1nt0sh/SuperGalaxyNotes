@@ -94,6 +94,9 @@ class SmokeTest {
             assertEquals("Smoke test", c.notebook!!.title)
             assertEquals("stylus strokes should be committed", 3, page.strokes.size)
             shot("01_written")
+            var undoEnabled = false
+            sc.onActivity { undoEnabled = vm.tabs.first { it.notebook === c.notebook }.history.canUndo }
+            assertTrue(undoEnabled)
 
             // S Pen side button held -> eraser (vector split, stays undoable)
             stylusStroke((0..20).map { t -> (x0 + scale * 0.5f) to (y0 - scale * 0.22f + t * scale * 0.032f) }, MotionEvent.BUTTON_STYLUS_PRIMARY)
