@@ -9,13 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for p in com/android/tools/build/gradle androidx/graphics/graphics-core androidx/input/input-motionprediction androidx/compose/compose-bom androidx/core/core-ktx androidx/activity/activity-compose androidx/lifecycle/lifecycle-runtime-compose androidx/lifecycle/lifecycle-viewmodel-compose androidx/navigation/navigation-compose androidx/test/ext/junit androidx/test/runner androidx/test/espresso/espresso-core androidx/compose/material3/material3 androidx/ink/ink-strokes androidx/documentfile/documentfile androidx/test/uiautomator/uiautomator; do
-            v=$(curl -s https://dl.google.com/dl/android/maven2/$p/maven-metadata.xml | grep -o '<version>[^<]*</version>' | sed 's/<[^>]*>//g' | tail -6 | tr '\n' ' ')
-            echo "$p: $v"
-            echo "::notice title=$p::$v"
-          done
-          for p in org/jetbrains/kotlin/kotlin-gradle-plugin; do
-            v=$(curl -s https://repo1.maven.org/maven2/$p/maven-metadata.xml | grep -o '<version>[^<]*</version>' | sed 's/<[^>]*>//g' | grep -v -- '-' | tail -6 | tr '\n' ' ')
-            echo "::notice title=$p::$v"
-          done
-          curl -s https://services.gradle.org/versions/current | head -c 300
+          curl -s https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/maven-metadata.xml | grep -o '<version>[^<]*</version>' | sed 's/<[^>]*>//g' | grep -vE 'alpha|beta|rc|dev' | tail -15 | tr '\n' ' '; echo
+          curl -s https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugin/maven-metadata.xml | grep -o '<version>[^<]*</version>' | sed 's/<[^>]*>//g' | grep -vE -- '-' | tail -12 | tr '\n' ' '; echo
+          curl -s https://dl.google.com/dl/android/maven2/androidx/compose/compose-bom/maven-metadata.xml | grep -o '<version>[^<]*</version>' | sed 's/<[^>]*>//g' | grep -E '^2025' | tail -12 | tr '\n' ' '; echo
+          curl -s https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/9.0.0/gradle-9.0.0.pom | head -c 100; echo
