@@ -1,0 +1,16 @@
+name: probe
+on:
+  push:
+    branches: [ 'claude/**' ]
+    paths: [ '.github/workflows/probe.yml' ]
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls $ANDROID_HOME/platforms $ANDROID_HOME/build-tools || true
+          java -version 2>&1
+          ls /dev/kvm && echo KVM_OK || echo NO_KVM
+          echo "::notice title=probe::platforms=$(ls $ANDROID_HOME/platforms | tr '\n' ' ') buildtools=$(ls $ANDROID_HOME/build-tools | tr '\n' ' ')"
